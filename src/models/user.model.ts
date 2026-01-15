@@ -1,12 +1,12 @@
-import mongoose, { model, Schema, Document } from "mongoose";
+import mongoose, { model, Schema, Document, Types } from "mongoose";
 
 export interface Iuser extends Document {
   email: string;
   password: string;
-  roleId: mongoose.Schema.Types.ObjectId;
+  roleId: Types.ObjectId; 
 }
 
-const userSchema = new Schema({
+const userSchema = new Schema<Iuser>({
   email: {
     type: String,
     required: true,
@@ -17,7 +17,7 @@ const userSchema = new Schema({
     required: true,
   },
   roleId: {
-    type: mongoose.Schema.Types.ObjectId,
+    type: Schema.Types.ObjectId, 
     ref: "roles",
     required: true,
   },
