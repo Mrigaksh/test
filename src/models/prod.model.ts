@@ -1,10 +1,11 @@
-import mongoose, { Schema, model, Document } from "mongoose";
+import mongoose, { Schema, model, Document , Types} from "mongoose";
 
 export interface Iprod extends Document {
   prod_name: string;
   prod_price: number;
   stockqty: number;
-  userId: mongoose.Schema.Types.ObjectId;
+  userId: Types.ObjectId;
+  updatedBy ?:Types.ObjectId
 }
 
 const prodSchema = new Schema({
@@ -17,15 +18,25 @@ const prodSchema = new Schema({
     type: Number,
     required: true,
   },
+  description: {
+    type : String,
+    required : true
+  },
+
   stockqty: {
     type: Number,
     required: true,
   },
   userId: {
-    type: mongoose.Schema.Types.ObjectId,
+    type: Schema.Types.ObjectId,
     ref: "users",
     required: true,
   },
+  updatedBy : {
+    type : Schema.Types.ObjectId,
+    ref : "users"
+  }
+  
 });
 
 export default model<Iprod>("prods", prodSchema);
