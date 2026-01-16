@@ -2,9 +2,6 @@ import Cart from "../../models/cart.model";
 import Product from "../../models/prod.model";
 import { Types } from "mongoose";
 
-/**
- * CREATE CART
- */
 export const createcart = async (userId: Types.ObjectId) => {
   const existingCart = await Cart.findOne({
     userId,
@@ -23,9 +20,6 @@ export const createcart = async (userId: Types.ObjectId) => {
   return cart;
 };
 
-/**
- * GET USER CART
- */
 export const getcart = async (userId: Types.ObjectId) => {
   return Cart.findOne({
     userId,
@@ -33,9 +27,6 @@ export const getcart = async (userId: Types.ObjectId) => {
   }).populate("products");
 };
 
-/**
- * CLEAR CART
- */
 export const clearCart = async (userId: Types.ObjectId) => {
   return Cart.findOneAndUpdate(
     { userId, isdeleted: false },
@@ -48,9 +39,6 @@ export const clearCart = async (userId: Types.ObjectId) => {
   );
 };
 
-/**
- * ADD PRODUCT TO CART
- */
 export const addProductToCart = async (
   userId: Types.ObjectId,
   productId: string
@@ -68,9 +56,6 @@ export const addProductToCart = async (
   return cart;
 };
 
-/**
- * REMOVE PRODUCT FROM CART
- */
 export const removeProductFromCart = async (
   userId: Types.ObjectId,
   productId: string
@@ -81,9 +66,7 @@ export const removeProductFromCart = async (
   const product = await Product.findById(productId);
   if (!product) throw new Error("Product not found");
 
-  const index = cart.products.findIndex(
-    (p) => p.toString() === productId
-  );
+  const index = cart.products.findIndex((p) => p.toString() === productId);
 
   if (index === -1) {
     throw new Error("Product not in cart");

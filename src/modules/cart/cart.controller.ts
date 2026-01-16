@@ -1,14 +1,21 @@
 import * as CartService from "./cart.service";
 import { AuthRequest } from "../../middlewares/authenticate";
-import { Request, Response } from "express";
+import {
+  okresponse,
+  createdresponse,
+  badrequestresponse,
+  notfoundresponse,
+  servererrorresponse,
+} from "../../utils/Response";
+import { Response } from "express";
 
 export const createCart = async (req: AuthRequest, res: Response) => {
   try {
     const cart = await CartService.createcart(req.user._id);
-    res.status(201).json(cart);
+    return createdresponse(res, cart, "Cart created successfully");
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: "Failed to create cart" });
+    console.error(error);
+    return servererrorresponse(res);
   }
 };
 
@@ -17,48 +24,64 @@ export const getMyCart = async (req: AuthRequest, res: Response) => {
     const cart = await CartService.getcart(req.user._id);
 
     if (!cart) {
-      return res.status(404).json({ message: "Cart not found" });
+      return notfoundresponse(res, null, "Cart not found");
     }
-    res.json(cart);
+
+    return okresponse(res, cart, "Cart fetched successfully");
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: "Failed to fetch the cart" });
+    console.error(error);
+    return servererrorresponse(res);
   }
 };
 
 export const deleteCart = async (req: AuthRequest, res: Response) => {
   try {
-    await CartService.clearCart(req.user._id);
-    res.json({ message: "Cart cleared successfully" });
+    const cart = await CartService.clearCart(req.user._id);
+
+    if (!cart) {
+      return notfoundresponse(res, null, "Cart not found");
+    }
+
+    return okresponse(res, cart, "Cart cleared successfully");
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: "Failed to delete the cart" });
+    console.error(error);
+    return servererrorresponse(res);
   }
 };
 
 export const addToCart = async (req: AuthRequest, res: Response) => {
   try {
     const { productId } = req.body;
+
+    if (!productId) {
+      return badrequestresponse(res, null, "productId is required");
+    }
+
     const cart = await CartService.addProductToCart(req.user._id, productId);
 
-    res.json(cart);
+    return okresponse(res, cart, "Product added to cart");
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: "Failed to add to cart" });
+    console.error(error);
+    return servererrorresponse(res);
   }
 };
 
 export const removeFromCart = async (req: AuthRequest, res: Response) => {
   try {
     const { productId } = req.body;
+
+    if (!productId) {
+      return badrequestresponse(res, null, "productId is required");
+    }
+
     const cart = await CartService.removeProductFromCart(
       req.user._id,
       productId
     );
 
-    res.json(cart);
+    return okresponse(res, cart, "Product removed from cart");
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: "Failed to add to cart" });
+    console.error(error);
+    return servererrorresponse(res);
   }
 };

@@ -1,40 +1,44 @@
 import { Request, Response } from "express";
 import * as productService from "./prod.service";
 import { AuthRequest } from "../../middlewares/authenticate";
-
+import {
+  okresponse,
+  createdresponse,
+  badrequestresponse,
+  notfoundresponse,
+  servererrorresponse,
+} from "../../utils/Response";
 
 export const getallproducts = async (req: Request, res: Response) => {
   try {
     const products = await productService.getAllproducts();
-    res.json(products);
-  } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Internal server error" });
+    return okresponse(res, products, "Products fetched successfully");
+  } catch (error) {
+    console.error(error);
+    return servererrorresponse(res);
   }
 };
-
 
 export const getproduct = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
 
     if (!id || typeof id !== "string") {
-      return res.status(400).json({ message: "Invalid product id" });
+      return badrequestresponse(res, null, "Invalid product id");
     }
 
     const product = await productService.getProduct(id);
 
     if (!product) {
-      return res.status(404).json({ message: "Product not found" });
+      return notfoundresponse(res, null, "Product not found");
     }
 
-    res.json(product);
-  } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Internal server error" });
+    return okresponse(res, product, "Product fetched successfully");
+  } catch (error) {
+    console.error(error);
+    return servererrorresponse(res);
   }
 };
-
 
 export const createproduct = async (req: AuthRequest, res: Response) => {
   try {
@@ -43,36 +47,31 @@ export const createproduct = async (req: AuthRequest, res: Response) => {
       userId: req.user,
     });
 
-    res.status(201).json(product);
-  } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Internal server error" });
+    return createdresponse(res, product, "Product created successfully");
+  } catch (error) {
+    console.error(error);
+    return servererrorresponse(res);
   }
 };
-
 
 export const updateproduct = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
 
     if (!id || typeof id !== "string") {
-      return res.status(400).json({ message: "Invalid product id" });
+      return badrequestresponse(res, null, "Invalid product id");
     }
 
-    const product = await productService.updateproduct(
-      req.body,
-      id,
-      req.user
-    );
+    const product = await productService.updateproduct(req.body, id, req.user);
 
     if (!product) {
-      return res.status(404).json({ message: "Product not found" });
+      return notfoundresponse(res, null, "Product not found");
     }
 
-    res.json(product);
-  } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Internal server error" });
+    return okresponse(res, product, "Product updated successfully");
+  } catch (error) {
+    console.error(error);
+    return servererrorresponse(res);
   }
 };
 
@@ -81,14 +80,14 @@ export const deleteproduct = async (req: AuthRequest, res: Response) => {
     const { id } = req.params;
 
     if (!id || typeof id !== "string") {
-      return res.status(400).json({ message: "Invalid product id" });
+      return badrequestresponse(res, null, "Invalid product id");
     }
 
     await productService.deleteProduct(id);
 
-    res.json({ message: "Product deleted successfully" });
-  } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Internal server error" });
+    return okresponse(res, null, "Product deleted successfully");
+  } catch (error) {
+    console.error(error);
+    return servererrorresponse(res);
   }
 };

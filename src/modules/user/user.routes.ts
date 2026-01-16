@@ -11,12 +11,14 @@ router.post("/auth/login", userController.login);
 router.get("/me" ,authenticate, userController.getMyProfile);
 router.patch("/:id/password" ,authenticate , userController.changeMyPassword);
 
-// Admin/sub-admin routes
+
 router.get("/", authenticate, allowRoles(1, 2), userController.getUsers);
 router.get("/:id", authenticate, userController.getUserById);
 
 router.post("/subadmin", authenticate, allowRoles(2), userController.createSubadmin);
-router.patch("/:id/role", authenticate, allowRoles(2), userController.updateUserRole);
+
+// This route not working need to update  
+//router.patch("/:id/role", authenticate, allowRoles(2), userController.updateUserRole);
 
 
 export default router;
