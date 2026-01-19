@@ -1,93 +1,67 @@
+// src/modules/product/prod.controller.ts
 import { Request, Response } from "express";
-import * as productService from "./prod.service";
-import { AuthRequest } from "../../middlewares/authenticate";
-import {
-  okresponse,
-  createdresponse,
-  badrequestresponse,
-  notfoundresponse,
-  servererrorresponse,
-} from "../../utils/Response";
+import { BaseController } from "../../core/base.controller";
+import { ProductService } from "./prod.service";
+import { okresponse, createdresponse, badrequestresponse, notfoundresponse, servererrorresponse } from "../../utils/Response";
 
-export const getallproducts = async (req: Request, res: Response) => {
-  try {
-    const products = await productService.getAllproducts();
-    return okresponse(res, products, "Products fetched successfully");
-  } catch (error) {
-    console.error(error);
-    return servererrorresponse(res);
+class ProductController extends BaseController<any> {
+  constructor() {
+    super(ProductService);
   }
-};
 
-export const getproduct = async (req: Request, res: Response) => {
-  try {
-    const { id } = req.params;
-
-    if (!id || typeof id !== "string") {
-      return badrequestresponse(res, null, "Invalid product id");
+  getAll = async (req: Request, res: Response) => {
+    try {
+      const products = await this.service.getAllWithPopulate();
+      return okresponse(res, products, "Products fetched successfully");
+    } catch (error) {
+      console.error(error);
+      return servererrorresponse(res);
     }
+  };
 
-    const product = await productService.getProduct(id);
-
-    if (!product) {
-      return notfoundresponse(res, null, "Product not found");
+  getOne = async (req: Request, res: Response) => {
+    try {
+      const product = await this.service.getOneWithPopulate(req.params.id);
+      if (!product) return notfoundresponse(res, null, "Product not found");
+      return okresponse(res, product, "Product fetched successfully");
+    } catch (error) {
+      console.error(error);
+      return servererrorresponse(res);
     }
+  };
 
-    return okresponse(res, product, "Product fetched successfully");
-  } catch (error) {
-    console.error(error);
-    return servererrorresponse(res);
-  }
-};
-
-export const createproduct = async (req: AuthRequest, res: Response) => {
-  try {
-    const product = await productService.createproduct({
-      ...req.body,
-      userId: req.user,
-    });
-
-    return createdresponse(res, product, "Product created successfully");
-  } catch (error) {
-    console.error(error);
-    return servererrorresponse(res);
-  }
-};
-
-export const updateproduct = async (req: AuthRequest, res: Response) => {
-  try {
-    const { id } = req.params;
-
-    if (!id || typeof id !== "string") {
-      return badrequestresponse(res, null, "Invalid product id");
+  create = async (req: any, res: Response) => {
+    try {
+      const product = await this.service.createProduct(req.body, req.user);
+      return createdresponse(res, product, "Product created successfully");
+    } catch (error) {
+      console.error(error);
+      return servererrorresponse(res);
     }
+  };
 
-    const product = await productService.updateproduct(req.body, id, req.user);
-
-    if (!product) {
-      return notfoundresponse(res, null, "Product not found");
+  update = async (req: any, res: Response) => {
+    try {
+      const product = await this.service.updateProduct(req.params.id, req.body, req.user);
+      if (!product) return notfoundresponse(res, null, "Product not found");
+      return okresponse(res, product, "Product updated successfully");
+    } catch (error) {
+      console.error(error);
+      return servererrorresponse(res);
     }
+  };
 
-    return okresponse(res, product, "Product updated successfully");
-  } catch (error) {
-    console.error(error);
-    return servererrorresponse(res);
-  }
-};
-
-export const deleteproduct = async (req: AuthRequest, res: Response) => {
-  try {
-    const { id } = req.params;
-
-    if (!id || typeof id !== "string") {
-      return badrequestresponse(res, null, "Invalid product id");
+  
+  delete = async (req: any, res: Response) => {
+    try {
+      const deleted = await this.service.deleteProduct(req.params.id);
+      if (!deleted) return notfoundresponse(res, null, "Product not found");
+      return okresponse(res, deleted, "Product deleted successfully");
+    } catch (error) {
+      console.error(error);
+      return servererrorresponse(res);
     }
+  };
+}
 
-    await productService.deleteProduct(id);
-
-    return okresponse(res, null, "Product deleted successfully");
-  } catch (error) {
-    console.error(error);
-    return servererrorresponse(res);
-  }
-};
+export const productController = new ProductController();

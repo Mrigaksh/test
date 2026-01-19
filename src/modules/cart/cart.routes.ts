@@ -1,13 +1,17 @@
-import { Router } from "express";
-import * as CartController from "./cart.controller"
+// src/modules/cart/cart.routes.ts
+import { BaseRoute } from "../../core/base.routes";
+import CartController from "./cart.controller";
 import { authenticate } from "../../middlewares/authenticate";
 
-const router = Router()
+class CartRoute extends BaseRoute {
+  constructor() {
+    const controller = new CartController();
+    super(controller, authenticate);
 
-router.post("/" , authenticate , CartController.createCart)
-router.get("/me" , authenticate , CartController.getMyCart)
-router.delete("/" , authenticate , CartController.deleteCart)
-router.post("/add", authenticate, CartController.addToCart);
-router.post("/remove", authenticate, CartController.removeFromCart);
+    this.router.post("/", authenticate, controller.create);
+    this.router.get("/me", authenticate, controller.getMyCart);
+    this.router.delete("/", authenticate, controller.delete);
+  }
+}
 
-export default router 
+export default new CartRoute().router;

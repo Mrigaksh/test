@@ -6,7 +6,7 @@ export interface AuthRequest extends Request {
   user?: any;
 }
 
-/* ✅ CHANGE #1: userId → id */
+
 interface AuthTokenPayload extends JwtPayload {
   id: string;
 }
@@ -39,8 +39,6 @@ export const authenticate = async (
     }
 
     const JWT_SECRET: string = process.env.JWT_SECRET;
-
-    /* ✅ CHANGE #2: decoded.id instead of decoded.userId */
     const decoded = jwt.verify(
       token,
       JWT_SECRET
@@ -50,7 +48,7 @@ export const authenticate = async (
       return res.status(401).json({ message: "Invalid token payload" });
     }
 
-    /* ✅ CHANGE #3: decoded.id used here */
+
     const user = await User.findById(decoded.id)
       .populate("roleId", "roleName roleValue")
       .select("-password");

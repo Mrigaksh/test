@@ -1,25 +1,37 @@
-import mongoose , {Schema , model , Document} from "mongoose";
+import mongoose , {Schema , model , Document, Types} from "mongoose";
 
 export interface ICartItem extends Document {
-  cartId: mongoose.Schema.Types.ObjectId;
-  prodquantity: number;
-  prodpricesnapshot : number;
+  cartId: Types.ObjectId;
+  productId : Types.ObjectId; 
+  quantity: number;
+  price : number;
+  total : number;
 }
 
 const CartItemSchema = new Schema({
   cartId: {
-    type: mongoose.Schema.Types.ObjectId,
+    type: Schema.Types.ObjectId,
     ref: "carts",
     required: true,
   },
-  prodquantity: {
-    type: Number,
-    required: true,
+  productId : {
+    type : Schema.Types.ObjectId,
+    ref : "prods",
+    required : true
   },
-    prodpricesnapshot: {
+  quantity: {
     type: Number,
     required: true,
+    min : 1
+  },
+    price: {
+    type: Number,
+    required: true,
+    },
+    total : {
+      type:Number , 
+      required : true
     }
-});
+} , {timestamps: true});
 
 export default model<ICartItem>("cartitems", CartItemSchema);

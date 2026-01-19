@@ -1,44 +1,45 @@
 import Product from "../../models/prod.model";
 import mongoose from "mongoose";
+import { BaseService } from "../../core/base.service";
 
-export const getAllproducts = async () => {
-  return Product.find()
+export class ProductService extends BaseService<any>{
+
+  constructor(){
+    super(Product)
+  }
+
+ getAllWithPopulate() {
+  return this.model.find()
     .populate("userId", "email")
     .populate("updatedBy", "email");
 };
 
-export const getProduct = async (id: string) => {
+getOneWithPopulate (id: string) {
   if (!mongoose.Types.ObjectId.isValid(id)) return null;
-  return Product.findById(id)
+  return this.model.findById(id)
     .populate("userId", "email")
     .populate("updatedBy", "email");
 };
 
-export const createproduct = async (data: any) => {
-  return Product.create({
+createproduct (data: any) {
+  return this.model.create({
     ...data,
     userId: data.userId._id,
   });
 };
 
-export const updateproduct = async (
-  updateData: any,
-  productId: string,
-  user: any
-) => {
-  if (!mongoose.Types.ObjectId.isValid(productId)) return null;
 
-  return Product.findByIdAndUpdate(
-    productId,
-    {
-      ...updateData,
-      updatedBy: user._id,
-    },
-    { new: true }
-  );
-};
+updateProduct(id: string, data: any, user: any) {
+    if (!mongoose.Types.ObjectId.isValid(id)) return null;
+    return this.model.findByIdAndUpdate(
+      id,
+      { ...data, updatedBy: user._id },
+      { new: true }
+    );
+  }
 
-export const deleteProduct = async (productId: string) => {
+deleteProduct = async (productId: string) => {
   if (!mongoose.Types.ObjectId.isValid(productId)) return null;
   return Product.findByIdAndDelete(productId);
 };
+}

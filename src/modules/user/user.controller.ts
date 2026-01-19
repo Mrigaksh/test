@@ -1,103 +1,77 @@
-import { Request, Response } from "express";
-import * as userService from "./user.service";
-import {
-  okresponse,
-  createdresponse,
-  badrequestresponse,
-  unauthorizedresponse,
-  notfoundresponse,
-  servererrorresponse,
-} from "../../utils/Response";
+  import { Request, Response } from "express";
+  import { BaseController } from "../../core/base.controller";
+  import { userService } from "./user.service"; 
+  import {
+    okresponse,
+    createdresponse,
+    badrequestresponse,
+    unauthorizedresponse,
+    servererrorresponse,
+  } from "../../utils/Response";
 
-export const register = async (req: Request, res: Response) => {
-  try {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
-      return badrequestresponse(res, null, "Email and password required");
+  class UserController extends BaseController<typeof userService> {
+    constructor() {
+      super(userService); 
     }
 
-    const user = await userService.registerUser(email, password);
-    return createdresponse(res, user, "User registered successfully");
-  } catch (error: any) {
-    return badrequestresponse(res, null, error.message);
-  }
-};
+    register = async (req: Request, res: Response) => {
+      try {
+        const { email, password } = req.body;
+        if (!email || !password)
+          return badrequestresponse(res, null, "Email & Password required");
 
-export const login = async (req: Request, res: Response) => {
-  try {
-    const { email, password } = req.body;
+        const user = await this.service.register(email, password);
+        return createdresponse(res, user, "User registered successfully");
+      } catch (err: any) {
+        return badrequestresponse(res, null, err.message);
+      }
+    };
 
-    if (!email || !password) {
-      return badrequestresponse(res, null, "Email and password required");
-    }
+    login = async (req: Request, res: Response) => {
+      try {
+        const { email, password } = req.body;
+        if (!email || !password)
+          return badrequestresponse(res, null, "Email & Password required");
 
-    const token = await userService.loginUser(email, password);
-    return okresponse(res, { token }, "Login successful");
-  } catch (error: any) {
-    return unauthorizedresponse(res, null, error.message);
-  }
-};
+        const token = await this.service.login(email, password);
+        return okresponse(res, { token }, "Login successful");
+      } catch (err: any) {
+        return unauthorizedresponse(res, null, err.message);
+      }
+    };
 
-export const getMyProfile = async (req: any, res: Response) => {
-  try {
-    const userprofile = await userService.getUserById(req.user.id);
-    return okresponse(res, userprofile, "User fetched successfully");
-  } catch (error) {
-    return servererrorresponse(res);
-  }
-};
+    getMyProfile = async (req: any, res: Response) => {
+      try {
+        const user = await this.service.getOne(req.user.id);
+        return okresponse(res, user, "Profile fetched");
+      } catch (err) {
+        return servererrorresponse(res);
+      }
+    };
 
-export const getUsers = async (req: Request, res: Response) => {
-  try {
-    const users = await userService.getAllUsers();
-    return okresponse(res, users, "Users fetched successfully");
-  } catch (error) {
-    return servererrorresponse(res);
-  }
-};
+    changeMyPassword = async (req: any, res: Response) => {
+      try {
+        const { newPassword } = req.body;
+        if (!newPassword)
+          return badrequestresponse(res, null, "newPassword required");
 
-export const changeMyPassword = async (req: any, res: Response) => {
-  try {
-    const { newPassword } = req.body;
-    if (!newPassword) {
-      return badrequestresponse(res, null, "newPassword is required");
-    }
-    await userService.changePassword(req.user.id, newPassword);
-    return okresponse(res, "Users fetched successfully");
-  } catch (error) {
-    return servererrorresponse(res);
-  }
-};
+        await this.service.changePassword(req.user.id, newPassword);
+        return okresponse(res, null, "Password changed");
+      } catch (err) {
+        return servererrorresponse(res);
+      }
+    };
 
-export const getUserById = async (req: Request, res: Response) => {
-  try {
-    const { id } = req.params;
-    if (!id || typeof id !== "string") {
-      return badrequestresponse(res, null, "Invalid user id");
-    }
+    createSubadmin = async (req: Request, res: Response) => {
+      try {
+        const { email, password } = req.body;
+        if (!email || !password)
+          return badrequestresponse(res, null, "Email & Password required");
 
-    const user = await userService.getUserById(id);
-    if (!user) {
-      return notfoundresponse(res, null, "User not found");
-    }
-    return okresponse(res, user, "User fetched successfully");
-  } catch (error) {
-    return servererrorresponse(res);
-  }
-};
-
-export const createSubadmin = async (req: Request, res: Response) => {
-  try {
-    const { email, password } = req.body;
-    if (!email || !password) {
-      return badrequestresponse(res, null, "Email and password required");
-    }
-    const newSubadmin = await userService.createsubadmin(email, password);
-    return createdresponse(res, newSubadmin, "Sub-admin created successfully");
-  } catch (error) {
-    return servererrorresponse(res);
-  }
-};
-
-// updateUserRole route not working
+        const user = await this.service.createSubadmin(email, password);
+        return createdresponse(res, user, "Sub-admin created");
+      } catch (err) {
+        return servererrorresponse(res);
+      }
+    }}
+  export const userController = new UserController();

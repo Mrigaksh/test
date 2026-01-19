@@ -1,80 +1,37 @@
+// src/modules/cart/cart.service.ts
 import Cart from "../../models/cart.model";
-import Product from "../../models/prod.model";
+import { BaseService } from "../../core/base.service";
 import { Types } from "mongoose";
 
-export const createcart = async (userId: Types.ObjectId) => {
-  const existingCart = await Cart.findOne({
-    userId,
-    isdeleted: false,
-  });
-
-  if (existingCart) return existingCart;
-
-  const cart = await Cart.create({
-    userId,
-    totalPrice: 0,
-    products: [],
-    isdeleted: false,
-  });
-
-  return cart;
-};
-
-export const getcart = async (userId: Types.ObjectId) => {
-  return Cart.findOne({
-    userId,
-    isdeleted: false,
-  }).populate("products");
-};
-
-export const clearCart = async (userId: Types.ObjectId) => {
-  return Cart.findOneAndUpdate(
-    { userId, isdeleted: false },
-    {
-      isdeleted: true,
-      products: [],
-      totalPrice: 0,
-    },
-    { new: true }
-  );
-};
-
-export const addProductToCart = async (
-  userId: Types.ObjectId,
-  productId: string
-) => {
-  const cart = await Cart.findOne({ userId, isdeleted: false });
-  if (!cart) throw new Error("Cart not found");
-
-  const product = await Product.findById(productId);
-  if (!product) throw new Error("Product not found");
-
-  cart.products.push(product._id);
-  cart.totalPrice += product.prod_price;
-
-  await cart.save();
-  return cart;
-};
-
-export const removeProductFromCart = async (
-  userId: Types.ObjectId,
-  productId: string
-) => {
-  const cart = await Cart.findOne({ userId, isdeleted: false });
-  if (!cart) throw new Error("Cart not found");
-
-  const product = await Product.findById(productId);
-  if (!product) throw new Error("Product not found");
-
-  const index = cart.products.findIndex((p) => p.toString() === productId);
-
-  if (index === -1) {
-    throw new Error("Product not in cart");
+export class CartService extends BaseService<any> {
+  constructor() {
+    super(Cart);
   }
 
-  cart.products.splice(index, 1);
-  cart.totalPrice -= product.prod_price;
+  createCartForUser(userId: Types.ObjectId) {
+    return this.model.findOneAndUpdate(
+      { userId, isdeleted: false },
+      {
+        userId,
+        totalPrice: 0,
+        products: [],
+        isdeleted: false,
+      },
+      { new: true, upsert: true }
+    );
+  }
 
-  await cart.save();
-  return cart;
-};
+  getMyCart(userId: Types.ObjectId) {
+    return this.model.findOne({ userId, isdeleted: false }).populate("products");
+  }
+
+  clearMyCart(userId: Types.ObjectId) {
+    return this.model.findOneAndUpdate(
+      { userId, isdeleted: false },
+      { isdeleted: true, products: [], totalPrice: 0 },
+      { new: true }
+    );
+  }
+}
+
+export const cartService = new CartService();

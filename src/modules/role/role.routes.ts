@@ -1,12 +1,15 @@
-import {Router} from "express"
-import { authenticate } from "../../middlewares/authenticate"
-import { allowRoles } from "../../middlewares/allowRoles"
-import * as roleController from "./role.controller";
+import { BaseRoute } from "../../core/base.routes";
+import { roleController } from "./role.controller";
+import { authenticate } from "../../middlewares/authenticate";
+import { allowRoles } from "../../middlewares/allowRoles";
 
-const router = Router()
+class RoleRoute extends BaseRoute {
+  constructor() {
+    super(roleController, authenticate);
 
-router.post("/"  , authenticate , allowRoles(2) , roleController.createRole)
-router.get("/"  , authenticate , allowRoles(2,1) , roleController.getRoles)
+    this.router.post("/", authenticate, allowRoles(2), roleController.create);
+    this.router.get("/", authenticate, allowRoles(2, 1), roleController.getAll);
+  }
+}
 
-
-export default router
+export default new RoleRoute().router;
