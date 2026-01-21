@@ -1,66 +1,62 @@
-// import * as CartItemService from "./cartitem.service";
-// import { AuthRequest } from "../../middlewares/authenticate";
-// import {
-//   okresponse,
-//   createdresponse,
-//   badrequestresponse,
-//   notfoundresponse,
-//   servererrorresponse,
-// } from "../../utils/Response";
-// import { Response } from "express";
+import { BaseController } from "../../core/base.controller";
+import { CartItemService } from "./cartitem.service";
+import { Request, Response } from "express";
+import {
+  okresponse,
+  badrequestresponse,
+  servererrorresponse,
+  notfoundresponse,
+  createdresponse,
+} from "../../utils/Response";
 
-// export const addCartItem = async (req: Request, res: Response) => {
-//   try {
-//     const { productId, quantity } = req.body;
-//     if (!productId || !quantity) {
-//       return badrequestresponse(res , null , "Product Id and Quantity are Required");
-//     }
+class CartItemController extends BaseController<CartItemService> {
+  constructor() {
+    super(CartItemService);
+  }
 
-//     const items = await CartItemService.addCartItem( req.user_.id, productId , quantity);
-//     return createdresponse(res, items, "Product added to cart");
-//   }catch (error) {
-//     console.log(error);
-//     return notfoundresponse(res);
-//   }
-// };
+  addCartItem = async (req: any, res: Response) => {
+    try {
+      const { productId, quantity } = req.body;
+      const userId = req.user._id;
 
-// export const getCartItems = async (req: Request, res: Response) => {
-//   try {
-//     const items = await CartItemService.getCartItems(req.user._id);
-//     return okresponse(res, items, "Cart Items Fetched");
-//   } catch (error) {
-//     console.log(error);
-//     return servererrorresponse(res);
-//   }
-// };
+      if (!productId || !quantity) {
+        return badrequestresponse(res, null, "All fields required");
+      }
 
-// export const updateCartItem = async (req: Request, res: Response) => {
-//   try {
-//     const {productId} = req.params
-//     const {quantity} = req.body
+      const item = await this.service.addCartItem(userId, productId, Number(quantity));
+      return createdresponse(res, item, "Item added to cart");
+    } catch (err: any) {
+      console.error(err);
+      return badrequestresponse(res, null, err.message);
+    }
+  };
 
-//     if(!quantity)  return badrequestresponse(res , null , "Quantity is required")
-    
-//     const items = await CartItemService.updateCartItem(req.user_.id , productId, quantity)
-//     if(!items)  return notfoundresponse(res ,null , "Item Not found")
+  getCartItems = async (req: any, res: Response) => {
+    try {
+      const userId = req.user._id;
+      const items = await this.service.findByUser(userId);
+      return okresponse(res, items, "Cart items fetched");
+    } catch (err) {
+      console.error(err);
+      return servererrorresponse(res);
+    }
+  };
 
-//     return okresponse(res , items , "Cart Item Updated ")
-//   } catch (error) {
-//     console.log(error);
-//     return servererrorresponse(res);
-//   }
-// };
+ updateCartItemQuantity = async (req: any, res: Response) => {
+    try {
+      const { id } = req.params;
+      const { quantity } = req.body;
 
-// export const deleteCartItem = async (req: Request, res: Response) => {
-//   try {
-//     const { itemId } = req.params;
-//     if (!itemId) return badrequestresponse(res, null, "Item Id is required");
+      if (!id || !quantity)
+        return badrequestresponse(res, null, "Item ID and quantity required");
 
-//     const removed = await CartItemService.removeCartItem(req.user._id, itemId);
-//     if (!removed) return notfoundresponse(res, null, "Cart Item Not removed");
-//     return okresponse(res, removed, "Item deleted from cart");
-//   } catch (error) {
-//     console.log(error);
-//     return servererrorresponse(res);
-//   }
-// };
+      const updatedItem = await this.service.updateQuantity(id, Number(quantity));
+      return okresponse(res, updatedItem, "Quantity updated");
+    } catch (err: any) {
+      console.error(err);
+      return badrequestresponse(res, null, err.message);
+    }
+  };
+}
+
+export default new CartItemController();

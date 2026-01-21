@@ -1,11 +1,11 @@
 import { Request, Response } from "express";
 import { BaseController } from "../../core/base.controller";
-import { roleService } from "./role.service";
+import { RoleService } from "./role.service";
 import { createdresponse, servererrorresponse, okresponse, badrequestresponse } from "../../utils/Response";
 
-class RoleController extends BaseController<typeof roleService> {
+class RoleController extends BaseController< RoleService> {
   constructor() {
-    super(roleService);
+    super(RoleService);
   }
 
   create = async (req: Request, res: Response) => {
@@ -24,7 +24,7 @@ class RoleController extends BaseController<typeof roleService> {
 
   getAll = async (req: Request, res: Response) => {
     try {
-      const roles = await this.service.findAll({}, { roleValue: 1 });
+      const roles = await this.service.findAll();
       return okresponse(res, roles, "Roles fetched successfully");
     } catch (error: any) {
       console.log(error);

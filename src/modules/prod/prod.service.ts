@@ -21,12 +21,18 @@ getOneWithPopulate (id: string) {
     .populate("updatedBy", "email");
 };
 
-createproduct (data: any) {
+
+
+createproduct(data: any, user: any) {
+  if (!user?._id) {
+    throw new Error("User not authenticated");
+  }
   return this.model.create({
     ...data,
-    userId: data.userId._id,
+    userId: user._id,   
   });
-};
+}
+
 
 
 updateProduct(id: string, data: any, user: any) {

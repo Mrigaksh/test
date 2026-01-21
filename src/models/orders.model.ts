@@ -18,14 +18,15 @@ const OrderSchema = new Schema({
     enum: ["Pending", "Delivered", "Cancelled"],
     default: "Pending",
   },
-  cartId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "carts",
+  totalamount: {
+    type: Number,
+    ref: "cartitems",
   },
-  products: [
+  items: [
     {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "prods",
+      type: Schema.Types.ObjectId,
+      ref: "cartitems",
+      required : true
     },
   ],
 });

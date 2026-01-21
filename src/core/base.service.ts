@@ -1,28 +1,24 @@
-import { Model } from "mongoose";
+// src/core/base.service.ts
+export class BaseService<M> {
+  constructor(protected model: any) {}
 
-export class BaseService<T>{
-    constructor(protected model : Model<T>){
-        this.model = model
-    }
+  create(data: any): Promise<M> {
+    return this.model.create(data);
+  }
 
-    create(data : Partial<T>){
-        return this.model.create(data)
-    }
+  findAll(): Promise<M[]> {
+    return this.model.find();
+  }
 
-    findAll(filter = {}){
-        return this.model.find(filter)
-    }
+  findById(id: string): Promise<M | null> {
+    return this.model.findById(id);
+  }
 
+  updateById(id: string, data: any): Promise<M | null> {
+    return this.model.findByIdAndUpdate(id, data, { new: true });
+  }
 
-    findById(id : string){
-        return this.model.findById(id)
-    }
-
-    updateById(id : string , data : Partial <T>) {
-        return this.model.findByIdAndUpdate(id , data , {new : true})
-    }
-
-    deleteById(id : string) {
-        return this.model.findByIdAndDelete(id)
-    }
+  deleteById(id: string): Promise<M | null> {
+    return this.model.findByIdAndDelete(id);
+  }
 }

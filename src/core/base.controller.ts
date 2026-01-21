@@ -6,9 +6,14 @@ import {
   notfoundresponse,
   servererrorresponse,
 } from "../utils/Response";
+import { BaseService } from "./base.service";
 
-export class BaseController<T> {
-  constructor(protected service: any) {}
+export class BaseController<T extends BaseService<any>> {
+  protected service: T;
+
+  constructor(ServiceClass: new () => T) {
+    this.service = new ServiceClass();
+  }
 
   create = async (req: Request, res: Response) => {
     try {
@@ -30,7 +35,11 @@ export class BaseController<T> {
 
   getOne = async (req: Request, res: Response) => {
     try {
-      const item = await this.service.findById(req.params.id);
+      const id = req.params.id;
+      if (!id || Array.isArray(id)) {
+        return badrequestresponse(res, null, "Invalid ID");
+      }
+      const item = await this.service.findById(id);
       if (!item) return notfoundresponse(res, null, "Not found");
       return okresponse(res, item, "Fetched");
     } catch {
@@ -40,7 +49,11 @@ export class BaseController<T> {
 
   update = async (req: Request, res: Response) => {
     try {
-      const item = await this.service.updateById(req.params.id, req.body);
+      const id = req.params.id;
+      if (!id || Array.isArray(id)) {
+        return badrequestresponse(res, null, "Invalid ID");
+      }
+      const item = await this.service.updateById(id, req.body);
       if (!item) return notfoundresponse(res, null, "Not found");
       return okresponse(res, item, "Updated");
     } catch {
@@ -50,7 +63,11 @@ export class BaseController<T> {
 
   delete = async (req: Request, res: Response) => {
     try {
-      const item = await this.service.deleteById(req.params.id);
+      const id = req.params.id;
+      if (!id || Array.isArray(id)) {
+        return badrequestresponse(res, null, "Invalid ID");
+      }
+      const item = await this.service.deleteById(id);
       if (!item) return notfoundresponse(res, null, "Not found");
       return okresponse(res, item, "Deleted");
     } catch {

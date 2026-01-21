@@ -1,12 +1,12 @@
-// import { Router } from "express";
-// import * as CartItemController from "./cartitem.controller" 
-// import { authenticate } from "../../middlewares/authenticate";
+import { Router } from "express";
+import { authenticate } from "../../middlewares/authenticate";
+import CartItemController from "./cartitem.controller";
 
-// const router = Router()
+const router = Router();
 
-// router.get("/" , authenticate , CartItemController.getCartItems)
-// router.post("/" , authenticate , CartItemController.addCartItem)
-// router.patch("/:id" , authenticate , CartItemController.updateCartItem)
-// router.delete("/:id" , authenticate , CartItemController.deleteCartItem)
+router.post("/", authenticate, CartItemController.addCartItem);
+router.get("/", authenticate, CartItemController.getCartItems); 
+router.patch("/:id", authenticate, CartItemController.updateCartItemQuantity);
+router.delete("/:id", authenticate, CartItemController.delete);
 
-// export default router
+export default router;

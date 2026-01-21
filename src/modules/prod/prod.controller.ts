@@ -4,7 +4,7 @@ import { BaseController } from "../../core/base.controller";
 import { ProductService } from "./prod.service";
 import { okresponse, createdresponse, badrequestresponse, notfoundresponse, servererrorresponse } from "../../utils/Response";
 
-class ProductController extends BaseController<any> {
+class ProductController extends BaseController<ProductService> {
   constructor() {
     super(ProductService);
   }
@@ -21,7 +21,11 @@ class ProductController extends BaseController<any> {
 
   getOne = async (req: Request, res: Response) => {
     try {
-      const product = await this.service.getOneWithPopulate(req.params.id);
+      const id = req.params.id;
+      if (!id || Array.isArray(id)) {
+          return badrequestresponse(res, null, "Invalid ID");
+      }
+      const product = await this.service.getOneWithPopulate(id);
       if (!product) return notfoundresponse(res, null, "Product not found");
       return okresponse(res, product, "Product fetched successfully");
     } catch (error) {
@@ -32,7 +36,7 @@ class ProductController extends BaseController<any> {
 
   create = async (req: any, res: Response) => {
     try {
-      const product = await this.service.createProduct(req.body, req.user);
+      const product = await this.service.createproduct(req.body, req.user);
       return createdresponse(res, product, "Product created successfully");
     } catch (error) {
       console.error(error);
@@ -42,9 +46,14 @@ class ProductController extends BaseController<any> {
 
   update = async (req: any, res: Response) => {
     try {
+
+
+      if (!req.user) {
+      return badrequestresponse(res, null, "User not authenticated");
+    }
       const product = await this.service.updateProduct(req.params.id, req.body, req.user);
       if (!product) return notfoundresponse(res, null, "Product not found");
-      return okresponse(res, product, "Product updated successfully");
+      ;return okresponse(res, product, "Product updated successfully");
     } catch (error) {
       console.error(error);
       return servererrorresponse(res);

@@ -3,7 +3,7 @@ import RoleModel from "../../models/role.model";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { BaseService } from "../../core/base.service";
-
+import mongoose from "mongoose";
 class UserService extends BaseService<Iuser> {
   constructor() {
     super(UserModel);
@@ -42,10 +42,6 @@ class UserService extends BaseService<Iuser> {
     );
   }
 
-  async getOne(userId: string) {
-    return this.model.findById(userId).populate("roleId", "roleName roleValue");
-  }
-
   async changePassword(userId: string, newPassword: string) {
     const hashed = await bcrypt.hash(newPassword, 10);
     return this.model.findByIdAndUpdate(
@@ -59,7 +55,7 @@ class UserService extends BaseService<Iuser> {
     const existingUser = await this.model.findOne({ email });
     if (existingUser) throw new Error("User already exists");
 
-    const role = await RoleModel.findOne({ roleName: "subadmin" });
+    const role = await RoleModel.findOne({ roleName: "sub-admin" });
     if (!role) throw new Error("Subadmin role not found");
 
     const hashed = await bcrypt.hash(password, 10);
@@ -71,5 +67,19 @@ class UserService extends BaseService<Iuser> {
 
     return { id: user._id, email: user.email };
   }
+
+  async getAllUsers(){
+    return this.model.find().select("-password").populate("roleId", "roleName roleValue")
+  }
+
+  async getUserById(userId: string) {
+    if (!mongoose.Types.ObjectId.isValid(userId)) return null;
+
+    return this.model
+      .findById(userId)
+      .select("-password")
+      .populate("roleId", "roleName roleValue");
+  }
+
 }
-export const userService = new UserService();
+export default UserService
