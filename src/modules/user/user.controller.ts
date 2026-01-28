@@ -45,6 +45,7 @@ class UserController extends BaseController<UserService> {
 
   changeMyPassword = async (req: any, res: Response) => {
     try {
+      console.log("Password change")
       const { newPassword } = req.body;
 
       if (!newPassword) {

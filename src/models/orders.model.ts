@@ -1,15 +1,15 @@
-import mongoose, { Schema, model, Document } from "mongoose";
+import mongoose, { Schema, model, Document , Types } from "mongoose";
 
 export interface IOrder extends Document {
-  userId: mongoose.Schema.Types.ObjectId;
+  userId: Types.ObjectId;
   orderStatus: "Pending" | "Delivered" | "Cancelled";
-  cartId: mongoose.Schema.Types.ObjectId;
-  products: mongoose.Schema.Types.ObjectId[];
+  cartId: Types.ObjectId;
+  products: Types.ObjectId[];
 }
 
 const OrderSchema = new Schema({
   userId: {
-    type: mongoose.Schema.Types.ObjectId,
+    type: Schema.Types.ObjectId,
     ref: "users",
     required: true,
   },

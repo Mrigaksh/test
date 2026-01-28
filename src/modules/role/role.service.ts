@@ -1,5 +1,6 @@
 import Role, { IRole } from "../../models/role.model";
 import { BaseService } from "../../core/base.service";
+import userModel from "../../models/user.model";
 
 export class RoleService extends BaseService<IRole> {
   constructor() {
@@ -19,6 +20,21 @@ export class RoleService extends BaseService<IRole> {
 
     return this.model.create({ roleName, roleValue });
   }
-}
 
-export const roleService = new RoleService();
+async assignRoleToUser(userId: string, roleId: string) {
+  const user = await userModel.findById(userId);
+  if (!user) return null;
+
+  const role = await Role.findById(roleId);
+  if (!role) return null;
+
+  if (role.roleValue === 2) {
+    throw new Error("Admin role cannot be assigned");
+  }
+
+  user.roleId = role._id;
+
+  return user.save();
+}
+}
+export const roleService = new RoleService()

@@ -46,6 +46,8 @@ async updateQuantity(id: string, quantity: number) {
   if (!item) throw new Error("Cart item not found");
 
   const product = item.productId as any;
+  console.log(quantity)
+  console.log(item)
   if (quantity > product.stockqty)
     throw new Error(`Only ${product.stockqty} items available`);
 

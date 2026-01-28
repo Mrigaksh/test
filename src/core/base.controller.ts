@@ -49,6 +49,7 @@ export class BaseController<T extends BaseService<any>> {
 
   update = async (req: Request, res: Response) => {
     try {
+      console.log("Update")
       const id = req.params.id;
       if (!id || Array.isArray(id)) {
         return badrequestresponse(res, null, "Invalid ID");

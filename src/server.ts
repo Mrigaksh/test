@@ -3,7 +3,7 @@ import { connectDB } from "./config/db"
 import { seedRoles } from "./config/seedroles";
 
 
-const PORT = process.env.PORT || 6000;
+const PORT = parseInt(process.env.PORT || "3000", 10);
 
 const startServer = async () => {
   try {
@@ -11,7 +11,7 @@ const startServer = async () => {
     await connectDB();
 
     // Start server
-    app.listen(PORT, () => {
+    app.listen(PORT, "0.0.0.0", () => {
       console.log(`🚀 Server running on http://localhost:${PORT}`);
     });
   } catch (error) {
